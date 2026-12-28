@@ -1,0 +1,7 @@
+{
+  "ui.hover": { "sounds": [{ "name": "doublelevels:ui/hover", "volume": 0.45 }] },
+  "ui.click": { "sounds": [{ "name": "doublelevels:ui/click", "volume": 0.7 }] },
+  "ui.purchase": { "sounds": [{ "name": "doublelevels:ui/purchase", "volume": 0.8 }] },
+  "ui.success": { "sounds": [{ "name": "doublelevels:ui/success", "volume": 0.9 }] },
+  "ui.error": { "sounds": [{ "name": "doublelevels:ui/error", "volume": 0.7 }] }
+}
