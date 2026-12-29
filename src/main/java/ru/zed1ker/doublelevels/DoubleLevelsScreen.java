@@ -254,9 +254,17 @@ public final class DoubleLevelsScreen extends Screen {
                                           int width, int height, int sourceX, int sourceY, int sourceWidth,
                                           int sourceHeight, int textureWidth, int textureHeight) {
         if (width <= 0 || height <= 0 || sourceWidth <= 0 || sourceHeight <= 0) return;
+        // GUI textures are intentionally clamped to their source rectangle. This keeps a
+        // nine-slice edge from sampling the opposite edge when the window is resized.
+        int safeSourceX = Math.max(0, Math.min(sourceX, textureWidth - 1));
+        int safeSourceY = Math.max(0, Math.min(sourceY, textureHeight - 1));
+        int safeSourceWidth = Math.min(sourceWidth, textureWidth - safeSourceX);
+        int safeSourceHeight = Math.min(sourceHeight, textureHeight - safeSourceY);
+        if (safeSourceWidth <= 0 || safeSourceHeight <= 0) return;
         RenderPipeline pipeline = RenderPipelines.GUI_TEXTURED;
-        graphics.blit(pipeline, texture, x, y, sourceX / (float) textureWidth, sourceY / (float) textureHeight,
-                width, height, sourceWidth, sourceHeight, textureWidth, textureHeight, -1);
+        graphics.blit(pipeline, texture, x, y, safeSourceX / (float) textureWidth,
+                safeSourceY / (float) textureHeight, width, height, safeSourceWidth, safeSourceHeight,
+                textureWidth, textureHeight, -1);
     }
 
     /** Keeps decorative corners and rails at pixel scale while resizing the center. */
@@ -491,6 +499,7 @@ public final class DoubleLevelsScreen extends Screen {
     private record Layout(int left, int top, int panelWidth, int panelHeight, int padding, int titleHeight,
                           int contentTop, int contentBottom, int split, int leftWidth, int rightWidth) {}
 }
+
 
 
 

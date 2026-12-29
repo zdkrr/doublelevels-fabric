@@ -51,9 +51,15 @@ public final class DoubleLevelsHud {
                                           int width, int height, int sourceX, int sourceY, int sourceWidth,
                                           int sourceHeight, int textureWidth, int textureHeight) {
         if (width <= 0 || height <= 0 || sourceWidth <= 0 || sourceHeight <= 0) return;
+        int safeSourceX = Math.max(0, Math.min(sourceX, textureWidth - 1));
+        int safeSourceY = Math.max(0, Math.min(sourceY, textureHeight - 1));
+        int safeSourceWidth = Math.min(sourceWidth, textureWidth - safeSourceX);
+        int safeSourceHeight = Math.min(sourceHeight, textureHeight - safeSourceY);
+        if (safeSourceWidth <= 0 || safeSourceHeight <= 0) return;
         RenderPipeline pipeline = RenderPipelines.GUI_TEXTURED;
-        graphics.blit(pipeline, texture, x, y, sourceX / (float) textureWidth, sourceY / (float) textureHeight,
-                width, height, sourceWidth, sourceHeight, textureWidth, textureHeight, -1);
+        graphics.blit(pipeline, texture, x, y, safeSourceX / (float) textureWidth,
+                safeSourceY / (float) textureHeight, width, height, safeSourceWidth, safeSourceHeight,
+                textureWidth, textureHeight, -1);
     }
 
     private static void drawNineSlice(GuiGraphicsExtractor graphics, Identifier texture, int x, int y,
@@ -138,3 +144,4 @@ public final class DoubleLevelsHud {
         }
     }
 }
+
