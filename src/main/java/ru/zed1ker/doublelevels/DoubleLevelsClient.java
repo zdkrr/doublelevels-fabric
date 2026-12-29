@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
@@ -19,11 +20,19 @@ import net.minecraft.core.particles.SimpleParticleType;
 public final class DoubleLevelsClient implements ClientModInitializer {
     private static DoubleLevelsScreen openScreen;
     private static Double storedGamma;
+    private static int screenshotTicks;
+    private static boolean screenshotOpened;
 
     @Override
     public void onInitializeClient() {
         ParticleProviderRegistry.getInstance().register(DoubleLevels.LEVEL_SPARK, DoubleLevelsParticle.Provider::new);
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(DoubleLevels.MOD_ID, "progress_toast"), DoubleLevelsHud::render);
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (!Boolean.getBoolean("doublelevels.screenshot") || screenshotOpened) return;
+            if (++screenshotTicks < 60) return;
+            screenshotOpened = true;
+            client.setScreenAndShow(new DoubleLevelsScreen());
+        });
 ClientPlayNetworking.registerGlobalReceiver(DoubleLevelsPayloads.Progress.TYPE, (payload, context) ->
                 context.client().execute(() -> {
                     if (openScreen != null) openScreen.setProgress(payload);
@@ -63,6 +72,7 @@ ClientPlayNetworking.registerGlobalReceiver(DoubleLevelsPayloads.Progress.TYPE, 
         client.options.gamma().set(Math.min(2.0, storedGamma + minerLevel * 0.20));
     }
 }
+
 
 
 
