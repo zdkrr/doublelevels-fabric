@@ -27,7 +27,7 @@ jobs:
       - name: Install headless graphics dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb libgl1-mesa-dri libgl1-mesa-glx mesa-utils unzip
+          sudo apt-get install -y xvfb libgl1 libglx-mesa0 libgl1-mesa-dri mesa-utils unzip
 
       - name: Install Gradle 9.7.1
         run: |
