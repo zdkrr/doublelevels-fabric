@@ -27,7 +27,7 @@ jobs:
       - name: Install headless graphics dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb libgl1-mesa-dri libgl1 mesa-utils unzip
+          sudo apt-get install -y xvfb libgl1-mesa-dri libgl1-mesa-glx mesa-utils unzip
 
       - name: Install Gradle 9.7.1
         run: |
@@ -61,10 +61,13 @@ jobs:
       - name: Launch Minecraft in Xvfb and capture the menu
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
+          MESA_LOADER_DRIVER_OVERRIDE: llvmpipe
+          GALLIUM_DRIVER: llvmpipe
+          SDL_VIDEODRIVER: x11
           JAVA_TOOL_OPTIONS: '-Ddoublelevels.screenshot=true'
         run: |
           set -o pipefail
-          Xvfb :99 -screen 0 1280x720x24 -ac +extension GLX +render -noreset > xvfb.log 2>&1 &
+          Xvfb :99 -screen 0 1280x720x24 -ac +iglx +extension GLX +render -noreset > xvfb.log 2>&1 &
           XVFB_PID=$!
           export DISPLAY=:99
           trap 'kill "$XVFB_PID" "$MC_PID" 2>/dev/null || true' EXIT
@@ -76,6 +79,7 @@ jobs:
           kill "$MC_PID" 2>/dev/null || true
           wait "$MC_PID" 2>/dev/null || true
           test -s minecraft-menu.png || { tail -200 client.log; exit 1; }
+          ! grep -q 'Failed to create backend' client.log || { tail -200 client.log; exit 1; }
 
       - name: Upload cloud screenshot and logs
         if: always()
