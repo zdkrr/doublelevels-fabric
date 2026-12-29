@@ -169,21 +169,23 @@ public final class DoubleLevelsScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         Layout box = layout();
         float animationTime = (System.currentTimeMillis() % 120000L) / 1000.0f;
-        drawTexture(graphics, GUI_BACKGROUND, 0, 0, width, height, 512, 288);
-        drawTexture(graphics, PANEL_TEXTURE, box.left, box.top, box.panelWidth, box.panelHeight, 512, 320);
+        drawTextureCover(graphics, GUI_BACKGROUND, 0, 0, width, height, 512, 288);
+        drawNineSlice(graphics, PANEL_TEXTURE, box.left, box.top, box.panelWidth, box.panelHeight, 512, 320, 16);
         drawAmbientParticles(graphics, box, animationTime);
 
         int balanceWidth = Math.max(56, Math.min(112, box.panelWidth / 7));
         int titleAvailable = Math.max(1, box.panelWidth - box.padding * 2 - balanceWidth - 4);
         int titleWidth = Math.max(1, Math.min(titleAvailable, Math.max(160, Math.round(box.panelWidth * 0.70f))));
         int titleX = box.left + box.padding;
-        drawTexture(graphics, TITLE_TEXTURE, titleX, box.top + 5, titleWidth, box.titleHeight - 4, 480, 44);
+        drawPlaque(graphics, TITLE_TEXTURE, titleX, box.top + 5, titleWidth, box.titleHeight - 4,
+                480, 44, 12, 208, 64);
 
         Font font = this.font;
         graphics.centeredText(font, Component.literal("✦  DOUBLE LEVELS  ✦"), titleX + titleWidth / 2,
                 box.top + Math.max(8, box.titleHeight / 2 - 4), GOLD_LIGHT);
         int balanceX = box.left + box.panelWidth - box.padding - balanceWidth;
-        drawTexture(graphics, BALANCE_BADGE, balanceX, box.top + 8, balanceWidth, Math.max(24, box.titleHeight - 16), 112, 34);
+        drawPlaque(graphics, BALANCE_BADGE, balanceX, box.top + 8, balanceWidth, Math.max(24, box.titleHeight - 16),
+                112, 34, 7, 42, 28);
         graphics.text(font, Component.literal("ОЧКИ"), balanceX + 10, box.top + 12, 0xffb7ac98);
         graphics.text(font, Component.literal(String.valueOf(points)), balanceX + 10, box.top + 22, GREEN);
 
@@ -193,7 +195,7 @@ public final class DoubleLevelsScreen extends Screen {
         graphics.fill(leftPanelX, box.contentTop - 3, leftPanelRight, box.contentBottom + 2, 0x6d0b1015);
         graphics.fill(rightPanelX, box.contentTop - 3, box.left + box.panelWidth - box.padding, box.contentBottom + 2, 0x7810151c);
         int sectionWidth = Math.max(1, leftPanelRight - leftPanelX);
-        drawTexture(graphics, SECTION_HEADER, leftPanelX, box.contentTop - 5, sectionWidth, Math.max(20, box.titleHeight / 2), 240, 26);
+        drawNineSlice(graphics, SECTION_HEADER, leftPanelX, box.contentTop - 5, sectionWidth, Math.max(20, box.titleHeight / 2), 240, 26, 8);
         graphics.centeredText(font, Component.literal("ВЕТКИ РАЗВИТИЯ"), leftPanelX + sectionWidth / 2, box.contentTop + 1, MINT);
         int pages = (UpgradeType.values().length + 5) / 6;
         graphics.centeredText(font, Component.literal("Страница " + (page + 1) + " / " + pages),
@@ -226,7 +228,8 @@ public final class DoubleLevelsScreen extends Screen {
         int buttonY = box.top + box.panelHeight - Math.max(28, box.padding * 2) - buttonHeight;
         int costWidth = Math.min(rightWidth, 220);
         int costX = rightX + Math.max(0, (rightWidth - costWidth) / 2);
-        drawTexture(graphics, COST_PLATE, costX, buttonY - 27, costWidth, 22, 220, 24);
+        drawPlaque(graphics, COST_PLATE, costX, buttonY - 27, costWidth, 22,
+                220, 24, 7, 82, 56);
         String price = cost < 0 ? "МАКСИМАЛЬНЫЙ УРОВЕНЬ" : "Стоимость  " + cost + " очков";
         graphics.centeredText(font, Component.literal(price), costX + costWidth / 2, buttonY - 21,
                 cost < 0 ? GOLD_LIGHT : (points >= cost ? GREEN : 0xffdd5555));
@@ -243,8 +246,116 @@ public final class DoubleLevelsScreen extends Screen {
 
     private static void drawTexture(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int width, int height,
                                     int textureWidth, int textureHeight) {
+        drawTextureRegion(graphics, texture, x, y, width, height, 0, 0, textureWidth, textureHeight,
+                textureWidth, textureHeight);
+    }
+
+    private static void drawTextureRegion(GuiGraphicsExtractor graphics, Identifier texture, int x, int y,
+                                          int width, int height, int sourceX, int sourceY, int sourceWidth,
+                                          int sourceHeight, int textureWidth, int textureHeight) {
+        if (width <= 0 || height <= 0 || sourceWidth <= 0 || sourceHeight <= 0) return;
         RenderPipeline pipeline = RenderPipelines.GUI_TEXTURED;
-        graphics.blit(pipeline, texture, x, y, 0.0f, 0.0f, width, height, textureWidth, textureHeight, textureWidth, textureHeight, -1);
+        graphics.blit(pipeline, texture, x, y, sourceX / (float) textureWidth, sourceY / (float) textureHeight,
+                width, height, sourceWidth, sourceHeight, textureWidth, textureHeight, -1);
+    }
+
+    /** Keeps decorative corners and rails at pixel scale while resizing the center. */
+    private static void drawNineSlice(GuiGraphicsExtractor graphics, Identifier texture, int x, int y,
+                                      int width, int height, int textureWidth, int textureHeight, int slice) {
+        if (width <= 0 || height <= 0) return;
+        int sourceXEdge = Math.min(slice, textureWidth / 2);
+        int sourceYEdge = Math.min(slice, textureHeight / 2);
+        int left = Math.min(sourceXEdge, width / 2);
+        int right = Math.min(sourceXEdge, width - left);
+        int top = Math.min(sourceYEdge, height / 2);
+        int bottom = Math.min(sourceYEdge, height - top);
+        int sourceCenterWidth = textureWidth - sourceXEdge * 2;
+        int sourceCenterHeight = textureHeight - sourceYEdge * 2;
+        int centerWidth = width - left - right;
+        int centerHeight = height - top - bottom;
+
+        drawTextureRegion(graphics, texture, x, y, left, top,
+                0, 0, sourceXEdge, sourceYEdge, textureWidth, textureHeight);
+        drawTextureRegion(graphics, texture, x + width - right, y, right, top,
+                textureWidth - sourceXEdge, 0, sourceXEdge, sourceYEdge, textureWidth, textureHeight);
+        drawTextureRegion(graphics, texture, x, y + height - bottom, left, bottom,
+                0, textureHeight - sourceYEdge, sourceXEdge, sourceYEdge, textureWidth, textureHeight);
+        drawTextureRegion(graphics, texture, x + width - right, y + height - bottom, right, bottom,
+                textureWidth - sourceXEdge, textureHeight - sourceYEdge, sourceXEdge, sourceYEdge,
+                textureWidth, textureHeight);
+
+        if (centerWidth > 0) {
+            drawTextureRegion(graphics, texture, x + left, y, centerWidth, top,
+                    sourceXEdge, 0, sourceCenterWidth, sourceYEdge, textureWidth, textureHeight);
+            drawTextureRegion(graphics, texture, x + left, y + height - bottom, centerWidth, bottom,
+                    sourceXEdge, textureHeight - sourceYEdge, sourceCenterWidth, sourceYEdge,
+                    textureWidth, textureHeight);
+        }
+        if (centerHeight > 0) {
+            drawTextureRegion(graphics, texture, x, y + top, left, centerHeight,
+                    0, sourceYEdge, sourceXEdge, sourceCenterHeight, textureWidth, textureHeight);
+            drawTextureRegion(graphics, texture, x + width - right, y + top, right, centerHeight,
+                    textureWidth - sourceXEdge, sourceYEdge, sourceXEdge, sourceCenterHeight,
+                    textureWidth, textureHeight);
+        }
+        if (centerWidth > 0 && centerHeight > 0) {
+            drawTextureRegion(graphics, texture, x + left, y + top, centerWidth, centerHeight,
+                    sourceXEdge, sourceYEdge, sourceCenterWidth, sourceCenterHeight,
+                    textureWidth, textureHeight);
+        }
+    }
+
+    /** A nine-slice variant with a fixed-width center emblem. */
+    private static void drawPlaque(GuiGraphicsExtractor graphics, Identifier texture, int x, int y,
+                                   int width, int height, int textureWidth, int textureHeight, int slice,
+                                   int centerStart, int centerWidth) {
+        if (width <= 0 || height <= 0) return;
+        int sourceXEdge = Math.min(slice, textureWidth / 2);
+        int sourceYEdge = Math.min(slice, textureHeight / 2);
+        int sourceCenterStart = Math.max(sourceXEdge, Math.min(centerStart, textureWidth - sourceXEdge - 1));
+        int sourceCenterWidth = Math.max(1, Math.min(centerWidth, textureWidth - sourceCenterStart - sourceXEdge));
+        int sourceRightStart = sourceCenterStart + sourceCenterWidth;
+        int left = Math.min(sourceXEdge, width / 2);
+        int right = Math.min(sourceXEdge, width - left);
+        int top = Math.min(sourceYEdge, height / 2);
+        int bottom = Math.min(sourceYEdge, height - top);
+        int emblemWidth = Math.min(sourceCenterWidth, Math.max(0, width - left - right));
+        int middleWidth = Math.max(0, width - left - right - emblemWidth);
+        int leftMiddleWidth = middleWidth / 2;
+        int rightMiddleWidth = middleWidth - leftMiddleWidth;
+        int centerHeight = height - top - bottom;
+        int sourceCenterHeight = textureHeight - sourceYEdge * 2;
+        int[] destinationWidths = {left, leftMiddleWidth, emblemWidth, rightMiddleWidth, right};
+        int[] sourceX = {0, sourceXEdge, sourceCenterStart, sourceRightStart, textureWidth - sourceXEdge};
+        int[] sourceWidths = {sourceXEdge, sourceCenterStart - sourceXEdge, sourceCenterWidth,
+                textureWidth - sourceRightStart - sourceXEdge, sourceXEdge};
+        int[] destinationHeights = {top, centerHeight, bottom};
+        int[] sourceY = {0, sourceYEdge, textureHeight - sourceYEdge};
+        int[] sourceHeights = {sourceYEdge, sourceCenterHeight, sourceYEdge};
+        int destinationY = y;
+        for (int row = 0; row < destinationHeights.length; row++) {
+            int destinationX = x;
+            for (int column = 0; column < destinationWidths.length; column++) {
+                drawTextureRegion(graphics, texture, destinationX, destinationY,
+                        destinationWidths[column], destinationHeights[row], sourceX[column], sourceY[row],
+                        sourceWidths[column], sourceHeights[row], textureWidth, textureHeight);
+                destinationX += destinationWidths[column];
+            }
+            destinationY += destinationHeights[row];
+        }
+    }
+
+    /** Crops the source around its center instead of distorting the medieval background. */
+    private static void drawTextureCover(GuiGraphicsExtractor graphics, Identifier texture, int x, int y,
+                                         int width, int height, int textureWidth, int textureHeight) {
+        if (width <= 0 || height <= 0) return;
+        double scale = Math.max(width / (double) textureWidth, height / (double) textureHeight);
+        int sourceWidth = Math.max(1, Math.min(textureWidth, (int) Math.round(width / scale)));
+        int sourceHeight = Math.max(1, Math.min(textureHeight, (int) Math.round(height / scale)));
+        int sourceX = (textureWidth - sourceWidth) / 2;
+        int sourceY = (textureHeight - sourceHeight) / 2;
+        drawTextureRegion(graphics, texture, x, y, width, height, sourceX, sourceY,
+                sourceWidth, sourceHeight, textureWidth, textureHeight);
     }
 
     private void drawAmbientParticles(GuiGraphicsExtractor graphics, Layout box, float time) {
@@ -291,7 +402,7 @@ public final class DoubleLevelsScreen extends Screen {
         int segment = Math.max(4, (width - gap * (max - 1)) / max);
         for (int i = 0; i < max; i++) {
             int segmentX = x + i * (segment + gap);
-            drawTexture(graphics, i < level ? PROGRESS_FILLED : PROGRESS_EMPTY, segmentX, y, segment, 14, 48, 14);
+            drawNineSlice(graphics, i < level ? PROGRESS_FILLED : PROGRESS_EMPTY, segmentX, y, segment, 14, 48, 14, 3);
             if (i < level) {
                 int shine = segmentX + (int) ((0.5 + 0.5 * Math.sin(time * 2.1 + i)) * Math.max(1, segment - 6));
                 graphics.fill(shine, y + 4, Math.min(segmentX + segment - 2, shine + 2), y + 5, 0x8feaff9a);
@@ -354,7 +465,12 @@ public final class DoubleLevelsScreen extends Screen {
                     : (isHoveredOrFocused() ? BUTTON_HOVER : (isFocused() ? BUTTON_PRESSED : BUTTON_NORMAL));
             int textureWidth = textureKind == TextureKind.BRANCH ? 224 : 192;
             int textureHeight = textureKind == TextureKind.BRANCH ? 38 : 28;
-            drawTexture(graphics, texture, getX(), getY(), width, height, textureWidth, textureHeight);
+            if (textureKind == TextureKind.BRANCH) {
+                drawNineSlice(graphics, texture, getX(), getY(), width, height, textureWidth, textureHeight, 10);
+            } else {
+                drawPlaque(graphics, texture, getX(), getY(), width, height, textureWidth, textureHeight,
+                        7, 80, 32);
+            }
             int color = !active ? 0xff77716b : hovered ? GOLD_LIGHT : 0xfff0e2c3;
             graphics.centeredText(Minecraft.getInstance().font, getMessage(), getX() + width / 2,
                     getY() + Math.max(3, (height - 8) / 2), color);

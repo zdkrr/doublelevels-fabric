@@ -8,6 +8,7 @@
 - Upgrade currency earned from blocks, hostile mobs and selected advancements
 - Pause-menu entry point with a fully interactive custom screen
 - Responsive layout recalculated from the current GUI size and window dimensions
+- Nine-slice and fixed-emblem rendering keeps button, card and title ornaments at pixel scale instead of stretching them with the widget
 - Generated pixel-art medieval atlas set with stone, dark oak, brass and emerald materials, cropped into nearest-neighbor Minecraft textures
 - Separate textured assets for the title plate, balance badge, section heading, branch cards, buttons, cost plate and progress cells
 - Five custom UI sounds for hover, click, purchase, success and error states
