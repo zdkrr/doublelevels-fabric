@@ -396,3 +396,25 @@ public final class DoubleLevelsScreen extends Screen {
     private record Layout(int left, int top, int panelWidth, int panelHeight, int padding, int titleHeight,
                           int contentTop, int contentBottom, int split, int leftWidth, int rightWidth) {}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
