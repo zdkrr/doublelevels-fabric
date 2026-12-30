@@ -1,6 +1,5 @@
 package ru.zed1ker.doublelevels;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.daqem.uilib.gui.widget.CustomButtonWidget;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
@@ -20,20 +19,6 @@ import net.minecraft.sounds.SoundEvent;
 /** Compact, responsive fantasy upgrade screen. */
 public final class DoubleLevelsScreen extends Screen {
     private static final Identifier GUI_BACKGROUND = id("textures/gui/medieval_background.png");
-    private static final Identifier PANEL_TEXTURE = id("textures/gui/panel.png");
-    private static final Identifier TITLE_TEXTURE = id("textures/gui/title_plate.png");
-    private static final Identifier BALANCE_BADGE = id("textures/gui/balance_badge.png");
-    private static final Identifier SECTION_HEADER = id("textures/gui/section_header.png");
-    private static final Identifier COST_PLATE = id("textures/gui/cost_plate.png");
-    private static final Identifier BUTTON_NORMAL = id("textures/gui/button_normal.png");
-    private static final Identifier BUTTON_HOVER = id("textures/gui/button_hover.png");
-    private static final Identifier BUTTON_PRESSED = id("textures/gui/button_pressed.png");
-    private static final Identifier BUTTON_DISABLED = id("textures/gui/button_disabled.png");
-    private static final Identifier BRANCH_NORMAL = id("textures/gui/branch_normal.png");
-    private static final Identifier BRANCH_HOVER = id("textures/gui/branch_hover.png");
-    private static final Identifier BRANCH_SELECTED = id("textures/gui/branch_selected.png");
-    private static final Identifier PROGRESS_EMPTY = id("textures/gui/progress_empty.png");
-    private static final Identifier PROGRESS_FILLED = id("textures/gui/progress_filled.png");
     private static final Identifier PANEL_SPRITE = id("panel");
     private static final Identifier TITLE_SPRITE = id("title_plate");
     private static final Identifier BALANCE_SPRITE = id("balance_badge");
@@ -258,119 +243,10 @@ public final class DoubleLevelsScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
     }
 
-    private static void drawTexture(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int width, int height,
-                                    int textureWidth, int textureHeight) {
-        drawTextureRegion(graphics, texture, x, y, width, height, 0, 0, textureWidth, textureHeight,
-                textureWidth, textureHeight);
-    }
-
     private static void drawSprite(GuiGraphicsExtractor graphics, Identifier sprite, int x, int y,
                                    int width, int height) {
         if (width <= 0 || height <= 0) return;
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, width, height);
-    }
-
-    private static void drawTextureRegion(GuiGraphicsExtractor graphics, Identifier texture, int x, int y,
-                                          int width, int height, int sourceX, int sourceY, int sourceWidth,
-                                          int sourceHeight, int textureWidth, int textureHeight) {
-        if (width <= 0 || height <= 0 || sourceWidth <= 0 || sourceHeight <= 0) return;
-        // GUI textures are intentionally clamped to their source rectangle. This keeps a
-        // nine-slice edge from sampling the opposite edge when the window is resized.
-        int safeSourceX = Math.max(0, Math.min(sourceX, textureWidth - 1));
-        int safeSourceY = Math.max(0, Math.min(sourceY, textureHeight - 1));
-        int safeSourceWidth = Math.min(sourceWidth, textureWidth - safeSourceX);
-        int safeSourceHeight = Math.min(sourceHeight, textureHeight - safeSourceY);
-        if (safeSourceWidth <= 0 || safeSourceHeight <= 0) return;
-        RenderPipeline pipeline = RenderPipelines.GUI_TEXTURED;
-        graphics.blit(pipeline, texture, x, y, safeSourceX / (float) textureWidth,
-                safeSourceY / (float) textureHeight, width, height, safeSourceWidth, safeSourceHeight,
-                textureWidth, textureHeight, -1);
-    }
-
-    /** Keeps decorative corners and rails at pixel scale while resizing the center. */
-    private static void drawNineSlice(GuiGraphicsExtractor graphics, Identifier texture, int x, int y,
-                                      int width, int height, int textureWidth, int textureHeight, int slice) {
-        if (width <= 0 || height <= 0) return;
-        int sourceXEdge = Math.min(slice, textureWidth / 2);
-        int sourceYEdge = Math.min(slice, textureHeight / 2);
-        int left = Math.min(sourceXEdge, width / 2);
-        int right = Math.min(sourceXEdge, width - left);
-        int top = Math.min(sourceYEdge, height / 2);
-        int bottom = Math.min(sourceYEdge, height - top);
-        int sourceCenterWidth = textureWidth - sourceXEdge * 2;
-        int sourceCenterHeight = textureHeight - sourceYEdge * 2;
-        int centerWidth = width - left - right;
-        int centerHeight = height - top - bottom;
-
-        drawTextureRegion(graphics, texture, x, y, left, top,
-                0, 0, sourceXEdge, sourceYEdge, textureWidth, textureHeight);
-        drawTextureRegion(graphics, texture, x + width - right, y, right, top,
-                textureWidth - sourceXEdge, 0, sourceXEdge, sourceYEdge, textureWidth, textureHeight);
-        drawTextureRegion(graphics, texture, x, y + height - bottom, left, bottom,
-                0, textureHeight - sourceYEdge, sourceXEdge, sourceYEdge, textureWidth, textureHeight);
-        drawTextureRegion(graphics, texture, x + width - right, y + height - bottom, right, bottom,
-                textureWidth - sourceXEdge, textureHeight - sourceYEdge, sourceXEdge, sourceYEdge,
-                textureWidth, textureHeight);
-
-        if (centerWidth > 0) {
-            drawTextureRegion(graphics, texture, x + left, y, centerWidth, top,
-                    sourceXEdge, 0, sourceCenterWidth, sourceYEdge, textureWidth, textureHeight);
-            drawTextureRegion(graphics, texture, x + left, y + height - bottom, centerWidth, bottom,
-                    sourceXEdge, textureHeight - sourceYEdge, sourceCenterWidth, sourceYEdge,
-                    textureWidth, textureHeight);
-        }
-        if (centerHeight > 0) {
-            drawTextureRegion(graphics, texture, x, y + top, left, centerHeight,
-                    0, sourceYEdge, sourceXEdge, sourceCenterHeight, textureWidth, textureHeight);
-            drawTextureRegion(graphics, texture, x + width - right, y + top, right, centerHeight,
-                    textureWidth - sourceXEdge, sourceYEdge, sourceXEdge, sourceCenterHeight,
-                    textureWidth, textureHeight);
-        }
-        if (centerWidth > 0 && centerHeight > 0) {
-            drawTextureRegion(graphics, texture, x + left, y + top, centerWidth, centerHeight,
-                    sourceXEdge, sourceYEdge, sourceCenterWidth, sourceCenterHeight,
-                    textureWidth, textureHeight);
-        }
-    }
-
-    /** A nine-slice variant with a fixed-width center emblem. */
-    private static void drawPlaque(GuiGraphicsExtractor graphics, Identifier texture, int x, int y,
-                                   int width, int height, int textureWidth, int textureHeight, int slice,
-                                   int centerStart, int centerWidth) {
-        if (width <= 0 || height <= 0) return;
-        int sourceXEdge = Math.min(slice, textureWidth / 2);
-        int sourceYEdge = Math.min(slice, textureHeight / 2);
-        int sourceCenterStart = Math.max(sourceXEdge, Math.min(centerStart, textureWidth - sourceXEdge - 1));
-        int sourceCenterWidth = Math.max(1, Math.min(centerWidth, textureWidth - sourceCenterStart - sourceXEdge));
-        int sourceRightStart = sourceCenterStart + sourceCenterWidth;
-        int left = Math.min(sourceXEdge, width / 2);
-        int right = Math.min(sourceXEdge, width - left);
-        int top = Math.min(sourceYEdge, height / 2);
-        int bottom = Math.min(sourceYEdge, height - top);
-        int emblemWidth = Math.min(sourceCenterWidth, Math.max(0, width - left - right));
-        int middleWidth = Math.max(0, width - left - right - emblemWidth);
-        int leftMiddleWidth = middleWidth / 2;
-        int rightMiddleWidth = middleWidth - leftMiddleWidth;
-        int centerHeight = height - top - bottom;
-        int sourceCenterHeight = textureHeight - sourceYEdge * 2;
-        int[] destinationWidths = {left, leftMiddleWidth, emblemWidth, rightMiddleWidth, right};
-        int[] sourceX = {0, sourceXEdge, sourceCenterStart, sourceRightStart, textureWidth - sourceXEdge};
-        int[] sourceWidths = {sourceXEdge, sourceCenterStart - sourceXEdge, sourceCenterWidth,
-                textureWidth - sourceRightStart - sourceXEdge, sourceXEdge};
-        int[] destinationHeights = {top, centerHeight, bottom};
-        int[] sourceY = {0, sourceYEdge, textureHeight - sourceYEdge};
-        int[] sourceHeights = {sourceYEdge, sourceCenterHeight, sourceYEdge};
-        int destinationY = y;
-        for (int row = 0; row < destinationHeights.length; row++) {
-            int destinationX = x;
-            for (int column = 0; column < destinationWidths.length; column++) {
-                drawTextureRegion(graphics, texture, destinationX, destinationY,
-                        destinationWidths[column], destinationHeights[row], sourceX[column], sourceY[row],
-                        sourceWidths[column], sourceHeights[row], textureWidth, textureHeight);
-                destinationX += destinationWidths[column];
-            }
-            destinationY += destinationHeights[row];
-        }
     }
 
     /** Crops the source around its center instead of distorting the medieval background. */
@@ -382,8 +258,9 @@ public final class DoubleLevelsScreen extends Screen {
         int sourceHeight = Math.max(1, Math.min(textureHeight, (int) Math.round(height / scale)));
         int sourceX = (textureWidth - sourceWidth) / 2;
         int sourceY = (textureHeight - sourceHeight) / 2;
-        drawTextureRegion(graphics, texture, x, y, width, height, sourceX, sourceY,
-                sourceWidth, sourceHeight, textureWidth, textureHeight);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y,
+                sourceX / (float) textureWidth, sourceY / (float) textureHeight,
+                width, height, sourceWidth, sourceHeight, textureWidth, textureHeight);
     }
 
     private void drawAmbientParticles(GuiGraphicsExtractor graphics, Layout box, float time) {
@@ -519,26 +396,3 @@ public final class DoubleLevelsScreen extends Screen {
     private record Layout(int left, int top, int panelWidth, int panelHeight, int padding, int titleHeight,
                           int contentTop, int contentBottom, int split, int leftWidth, int rightWidth) {}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
