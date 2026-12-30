@@ -1,6 +1,7 @@
 package ru.zed1ker.doublelevels;
 
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.daqem.uilib.gui.widget.CustomButtonWidget;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -8,6 +9,7 @@ import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -32,6 +34,19 @@ public final class DoubleLevelsScreen extends Screen {
     private static final Identifier BRANCH_SELECTED = id("textures/gui/branch_selected.png");
     private static final Identifier PROGRESS_EMPTY = id("textures/gui/progress_empty.png");
     private static final Identifier PROGRESS_FILLED = id("textures/gui/progress_filled.png");
+    private static final Identifier PANEL_SPRITE = id("panel");
+    private static final Identifier TITLE_SPRITE = id("title_plate");
+    private static final Identifier BALANCE_SPRITE = id("balance_badge");
+    private static final Identifier SECTION_SPRITE = id("section_header");
+    private static final Identifier COST_SPRITE = id("cost_plate");
+    private static final Identifier BUTTON_NORMAL_SPRITE = id("button_normal");
+    private static final Identifier BUTTON_DISABLED_SPRITE = id("button_disabled");
+    private static final Identifier BUTTON_HOVER_SPRITE = id("button_hover");
+    private static final Identifier BRANCH_NORMAL_SPRITE = id("branch_normal");
+    private static final Identifier BRANCH_HOVER_SPRITE = id("branch_hover");
+    private static final Identifier BRANCH_SELECTED_SPRITE = id("branch_selected");
+    private static final Identifier PROGRESS_EMPTY_SPRITE = id("progress_empty");
+    private static final Identifier PROGRESS_FILLED_SPRITE = id("progress_filled");
 
     private static final int GOLD = 0xffc28a24;
     private static final int GOLD_LIGHT = 0xffffdc5c;
@@ -170,22 +185,21 @@ public final class DoubleLevelsScreen extends Screen {
         Layout box = layout();
         float animationTime = (System.currentTimeMillis() % 120000L) / 1000.0f;
         drawTextureCover(graphics, GUI_BACKGROUND, 0, 0, width, height, 512, 288);
-        drawNineSlice(graphics, PANEL_TEXTURE, box.left, box.top, box.panelWidth, box.panelHeight, 512, 320, 16);
+        drawSprite(graphics, PANEL_SPRITE, box.left, box.top, box.panelWidth, box.panelHeight);
         drawAmbientParticles(graphics, box, animationTime);
 
         int balanceWidth = Math.max(56, Math.min(112, box.panelWidth / 7));
         int titleAvailable = Math.max(1, box.panelWidth - box.padding * 2 - balanceWidth - 4);
         int titleWidth = Math.max(1, Math.min(titleAvailable, Math.max(160, Math.round(box.panelWidth * 0.70f))));
         int titleX = box.left + box.padding;
-        drawPlaque(graphics, TITLE_TEXTURE, titleX, box.top + 5, titleWidth, box.titleHeight - 4,
-                480, 44, 12, 208, 64);
+        drawSprite(graphics, TITLE_SPRITE, titleX, box.top + 5, titleWidth, box.titleHeight - 4);
 
         Font font = this.font;
         graphics.centeredText(font, Component.literal("✦  DOUBLE LEVELS  ✦"), titleX + titleWidth / 2,
                 box.top + Math.max(8, box.titleHeight / 2 - 4), GOLD_LIGHT);
         int balanceX = box.left + box.panelWidth - box.padding - balanceWidth;
-        drawPlaque(graphics, BALANCE_BADGE, balanceX, box.top + 8, balanceWidth, Math.max(24, box.titleHeight - 16),
-                112, 34, 7, 42, 28);
+        drawSprite(graphics, BALANCE_SPRITE, balanceX, box.top + 8, balanceWidth,
+                Math.max(24, box.titleHeight - 16));
         graphics.text(font, Component.literal("ОЧКИ"), balanceX + 10, box.top + 12, 0xffb7ac98);
         graphics.text(font, Component.literal(String.valueOf(points)), balanceX + 10, box.top + 22, GREEN);
 
@@ -195,7 +209,8 @@ public final class DoubleLevelsScreen extends Screen {
         graphics.fill(leftPanelX, box.contentTop - 3, leftPanelRight, box.contentBottom + 2, 0x6d0b1015);
         graphics.fill(rightPanelX, box.contentTop - 3, box.left + box.panelWidth - box.padding, box.contentBottom + 2, 0x7810151c);
         int sectionWidth = Math.max(1, leftPanelRight - leftPanelX);
-        drawNineSlice(graphics, SECTION_HEADER, leftPanelX, box.contentTop - 5, sectionWidth, Math.max(20, box.titleHeight / 2), 240, 26, 8);
+        drawSprite(graphics, SECTION_SPRITE, leftPanelX, box.contentTop - 5, sectionWidth,
+                Math.max(20, box.titleHeight / 2));
         graphics.centeredText(font, Component.literal("ВЕТКИ РАЗВИТИЯ"), leftPanelX + sectionWidth / 2, box.contentTop + 1, MINT);
         int pages = (UpgradeType.values().length + 5) / 6;
         graphics.centeredText(font, Component.literal("Страница " + (page + 1) + " / " + pages),
@@ -228,8 +243,7 @@ public final class DoubleLevelsScreen extends Screen {
         int buttonY = box.top + box.panelHeight - Math.max(28, box.padding * 2) - buttonHeight;
         int costWidth = Math.min(rightWidth, 220);
         int costX = rightX + Math.max(0, (rightWidth - costWidth) / 2);
-        drawPlaque(graphics, COST_PLATE, costX, buttonY - 27, costWidth, 22,
-                220, 24, 7, 82, 56);
+        drawSprite(graphics, COST_SPRITE, costX, buttonY - 27, costWidth, 22);
         String price = cost < 0 ? "МАКСИМАЛЬНЫЙ УРОВЕНЬ" : "Стоимость  " + cost + " очков";
         graphics.centeredText(font, Component.literal(price), costX + costWidth / 2, buttonY - 21,
                 cost < 0 ? GOLD_LIGHT : (points >= cost ? GREEN : 0xffdd5555));
@@ -248,6 +262,12 @@ public final class DoubleLevelsScreen extends Screen {
                                     int textureWidth, int textureHeight) {
         drawTextureRegion(graphics, texture, x, y, width, height, 0, 0, textureWidth, textureHeight,
                 textureWidth, textureHeight);
+    }
+
+    private static void drawSprite(GuiGraphicsExtractor graphics, Identifier sprite, int x, int y,
+                                   int width, int height) {
+        if (width <= 0 || height <= 0) return;
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, width, height);
     }
 
     private static void drawTextureRegion(GuiGraphicsExtractor graphics, Identifier texture, int x, int y,
@@ -410,7 +430,8 @@ public final class DoubleLevelsScreen extends Screen {
         int segment = Math.max(4, (width - gap * (max - 1)) / max);
         for (int i = 0; i < max; i++) {
             int segmentX = x + i * (segment + gap);
-            drawNineSlice(graphics, i < level ? PROGRESS_FILLED : PROGRESS_EMPTY, segmentX, y, segment, 14, 48, 14, 3);
+            drawSprite(graphics, i < level ? PROGRESS_FILLED_SPRITE : PROGRESS_EMPTY_SPRITE,
+                    segmentX, y, segment, 14);
             if (i < level) {
                 int shine = segmentX + (int) ((0.5 + 0.5 * Math.sin(time * 2.1 + i)) * Math.max(1, segment - 6));
                 graphics.fill(shine, y + 4, Math.min(segmentX + segment - 2, shine + 2), y + 5, 0x8feaff9a);
@@ -450,16 +471,29 @@ public final class DoubleLevelsScreen extends Screen {
 
     private enum TextureKind { BUTTON, BRANCH }
 
-    private static final class MedievalButton extends Button {
+    private static final class MedievalButton extends CustomButtonWidget {
         private final TextureKind textureKind;
         private final boolean selected;
         private boolean hoveredPreviously;
 
         private MedievalButton(int x, int y, int width, int height, Component message, OnPress onPress,
                                TextureKind textureKind, boolean selected) {
-            super(x, y, width, height, message, onPress, DEFAULT_NARRATION);
+            super(x, y, width, height, message, sprites(textureKind, selected), onPress);
             this.textureKind = textureKind;
             this.selected = selected;
+        }
+
+        private static WidgetSprites sprites(TextureKind textureKind, boolean selected) {
+            if (textureKind == TextureKind.BRANCH && selected) {
+                return new WidgetSprites(BRANCH_SELECTED_SPRITE, BRANCH_SELECTED_SPRITE,
+                        BRANCH_SELECTED_SPRITE, BRANCH_SELECTED_SPRITE);
+            }
+            if (textureKind == TextureKind.BRANCH) {
+                return new WidgetSprites(BRANCH_NORMAL_SPRITE, BUTTON_DISABLED_SPRITE,
+                        BRANCH_HOVER_SPRITE, BUTTON_DISABLED_SPRITE);
+            }
+            return new WidgetSprites(BUTTON_NORMAL_SPRITE, BUTTON_DISABLED_SPRITE,
+                    BUTTON_HOVER_SPRITE, BUTTON_DISABLED_SPRITE);
         }
 
         @Override
@@ -467,21 +501,7 @@ public final class DoubleLevelsScreen extends Screen {
             boolean hovered = isHoveredOrFocused();
             if (hovered && !hoveredPreviously) playSound(DoubleLevels.UI_HOVER, 0.45f);
             hoveredPreviously = hovered;
-            Identifier texture = !active ? BUTTON_DISABLED
-                    : textureKind == TextureKind.BRANCH
-                    ? (selected ? BRANCH_SELECTED : (isHoveredOrFocused() ? BRANCH_HOVER : BRANCH_NORMAL))
-                    : (isHoveredOrFocused() ? BUTTON_HOVER : (isFocused() ? BUTTON_PRESSED : BUTTON_NORMAL));
-            int textureWidth = textureKind == TextureKind.BRANCH ? 224 : 192;
-            int textureHeight = textureKind == TextureKind.BRANCH ? 38 : 28;
-            if (textureKind == TextureKind.BRANCH) {
-                drawNineSlice(graphics, texture, getX(), getY(), width, height, textureWidth, textureHeight, 10);
-            } else {
-                drawPlaque(graphics, texture, getX(), getY(), width, height, textureWidth, textureHeight,
-                        7, 80, 32);
-            }
-            int color = !active ? 0xff77716b : hovered ? GOLD_LIGHT : 0xfff0e2c3;
-            graphics.centeredText(Minecraft.getInstance().font, getMessage(), getX() + width / 2,
-                    getY() + Math.max(3, (height - 8) / 2), color);
+            super.extractContents(graphics, mouseX, mouseY, delta);
         }
 
         @Override

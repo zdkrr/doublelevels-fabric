@@ -12,6 +12,7 @@ import net.minecraft.resources.Identifier;
 /** A custom, non-vanilla progression toast rendered in the HUD. */
 public final class DoubleLevelsHud {
     private static final Identifier TOAST = Identifier.fromNamespaceAndPath(DoubleLevels.MOD_ID, "textures/gui/toast.png");
+    private static final Identifier TOAST_SPRITE = Identifier.fromNamespaceAndPath(DoubleLevels.MOD_ID, "toast");
     private static volatile String message = "";
     private static volatile long expiresAt;
 
@@ -40,7 +41,7 @@ public final class DoubleLevelsHud {
         int x = (width - toastWidth) / 2;
         int y = 18 - (int) ((1.0f - eased) * 12.0f);
         graphics.fill(x + 3, y + 3, x + toastWidth + 3, y + toastHeight + 3, 0x66000000);
-        drawPlaque(graphics, TOAST, x, y, toastWidth, toastHeight, 320, 38, 9, 136, 48);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, TOAST_SPRITE, x, y, toastWidth, toastHeight);
         Font font = client.font;
         graphics.centeredText(font, Component.literal("РАЗВИТИЕ"), x + toastWidth / 2, y + 7, 0xffffdf68);
         String shown = message.length() > 38 ? message.substring(0, 38) : message;

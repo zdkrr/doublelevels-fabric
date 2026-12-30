@@ -16,8 +16,10 @@
     "fabricloader": ">=0.19.5",
     "minecraft": "26.3",
     "java": ">=25",
-    "fabric-api": "*"
+    "fabric-api": "*",
+    "uilib": ">=22.1.1"
   }
 }
+
 
 
