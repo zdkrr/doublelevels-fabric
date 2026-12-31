@@ -27,6 +27,10 @@ public final class DoubleLevelsScreen extends Screen {
     private static final Identifier BUTTON_NORMAL_SPRITE = id("button_normal");
     private static final Identifier BUTTON_DISABLED_SPRITE = id("button_disabled");
     private static final Identifier BUTTON_HOVER_SPRITE = id("button_hover");
+    private static final Identifier PAUSE_NORMAL_SPRITE = id("pause_button_normal");
+    private static final Identifier PAUSE_DISABLED_SPRITE = id("pause_button_disabled");
+    private static final Identifier PAUSE_HOVER_SPRITE = id("pause_button_hover");
+    private static final Identifier PAUSE_PRESSED_SPRITE = id("pause_button_pressed");
     private static final Identifier BRANCH_NORMAL_SPRITE = id("branch_normal");
     private static final Identifier BRANCH_HOVER_SPRITE = id("branch_hover");
     private static final Identifier BRANCH_SELECTED_SPRITE = id("branch_selected");
@@ -60,7 +64,7 @@ public final class DoubleLevelsScreen extends Screen {
     }
 
     public static Button createPauseButton(int x, int y, int width, int height, Component message, Button.OnPress onPress) {
-        return new MedievalButton(x, y, width, height, message, onPress, TextureKind.BUTTON, false);
+        return new MedievalButton(x, y, width, height, message, onPress, TextureKind.PAUSE, false);
     }
 
     /** The layout is calculated from the current GUI size every time widgets are rebuilt. */
@@ -346,7 +350,7 @@ public final class DoubleLevelsScreen extends Screen {
         if (minecraft != null) minecraft.setScreenAndShow(new PauseScreen(true));
     }
 
-    private enum TextureKind { BUTTON, BRANCH }
+    private enum TextureKind { BUTTON, BRANCH, PAUSE }
 
     private static final class MedievalButton extends CustomButtonWidget {
         private final TextureKind textureKind;
@@ -368,6 +372,10 @@ public final class DoubleLevelsScreen extends Screen {
             if (textureKind == TextureKind.BRANCH) {
                 return new WidgetSprites(BRANCH_NORMAL_SPRITE, BUTTON_DISABLED_SPRITE,
                         BRANCH_HOVER_SPRITE, BUTTON_DISABLED_SPRITE);
+            }
+            if (textureKind == TextureKind.PAUSE) {
+                return new WidgetSprites(PAUSE_NORMAL_SPRITE, PAUSE_DISABLED_SPRITE,
+                        PAUSE_HOVER_SPRITE, PAUSE_PRESSED_SPRITE);
             }
             return new WidgetSprites(BUTTON_NORMAL_SPRITE, BUTTON_DISABLED_SPRITE,
                     BUTTON_HOVER_SPRITE, BUTTON_DISABLED_SPRITE);

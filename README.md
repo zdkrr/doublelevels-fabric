@@ -1,4 +1,4 @@
-# Double Levels 2.0 — Fabric code edition
+# Double Levels 2.0.1 — Fabric code edition
 
 Исходный код и релизный JAR находятся в репозитории [zdkrr/doublelevels-fabric](https://github.com/zdkrr/doublelevels-fabric).
 
